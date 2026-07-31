@@ -28,6 +28,7 @@
     mergec = "merge --no-ff"
 [log]
     decorate = auto
+    date = local
 [init]
     templatedir = ~/.config/git/template
     defaultBranch = main
