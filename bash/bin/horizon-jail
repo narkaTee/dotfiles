@@ -241,11 +241,10 @@ SHIM
             --ro-bind "$XDG_RUNTIME_DIR/pipewire-0" "/run/user/$(id -u)/pipewire-0"
         )
 
-        # Wayland socket in runtime dir
-        [[ -n "${WAYLAND_DISPLAY:-}" && -e "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY" ]] && bwrap_args+=(
-            --ro-bind "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY" "/run/user/$(id -u)/$WAYLAND_DISPLAY"
-            --setenv WAYLAND_DISPLAY "$WAYLAND_DISPLAY"
-        )
+        # Horizon is forced to X11 below. Do not expose the Wayland socket as well:
+        # its fractional-scale state makes Horizon's X11 resize handling fall back to
+        # a fixed render size.
+        bwrap_args+=(--unsetenv WAYLAND_DISPLAY)
     fi
 
     # D-Bus
