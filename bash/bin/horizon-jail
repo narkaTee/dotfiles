@@ -224,6 +224,7 @@ SHIM
     if [[ -n "${XDG_RUNTIME_DIR:-}" ]]; then
         bwrap_args+=(--setenv XDG_RUNTIME_DIR "/run/user/$(id -u)")
         bwrap_args+=(--tmpfs "/run/user/$(id -u)")
+        bwrap_args+=(--chmod 0700 "/run/user/$(id -u)")
 
         # XAUTHORITY (bind after tmpfs)
         [[ -n "${XAUTHORITY:-}" && -f "$XAUTHORITY" ]] && bwrap_args+=(
