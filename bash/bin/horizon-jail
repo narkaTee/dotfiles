@@ -269,7 +269,7 @@ SHIM
         --setenv HOME "$HOME"
         --setenv USER "$USER"
         --setenv PATH "/var/run/omnissa/host-bin:/usr/lib/omnissa/horizon/bin:/usr/lib/omnissa/horizon/client:/usr/bin:/bin:/usr/sbin:/sbin"
-        --setenv LD_LIBRARY_PATH "/usr/lib/omnissa/horizon/lib:/usr/lib/omnissa:/usr/lib/omnissa/gcc"
+        --setenv LD_LIBRARY_PATH "/usr/lib/omnissa/horizon/lib:/usr/lib/omnissa:/usr/lib/x86_64-linux-gnu:/usr/lib/omnissa/gcc"
         --setenv GDK_BACKEND "x11"
         --setenv DOTNET_SYSTEM_GLOBALIZATION_INVARIANT "1"
     )
