@@ -214,6 +214,12 @@ SHIM
     [[ -d /dev/bus/usb ]] && bwrap_args+=(--dev-bind /dev/bus/usb /dev/bus/usb)
     [[ -e /dev/uinput ]] && bwrap_args+=(--dev-bind /dev/uinput /dev/uinput)
 
+    # V4L2 webcam capture
+    local device
+    for device in /dev/video* /dev/media*; do
+        [[ -e "$device" ]] && bwrap_args+=(--dev-bind "$device" "$device")
+    done
+
     # X11
     if [[ -n "${DISPLAY:-}" ]]; then
         bwrap_args+=(--setenv DISPLAY "$DISPLAY")
