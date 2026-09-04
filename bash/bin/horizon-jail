@@ -142,13 +142,20 @@ SHIM
         [[ -f "$f" ]] && bwrap_args+=(--ro-bind "$f" "$f")
     done
 
-    # Horizon client libs
+    # Horizon client libraries. Package releases have changed which top-level
+    # compatibility libraries they ship, so bind optional files only when present.
+    [[ -d "$ROOT_DIR/usr/lib/omnissa" ]] || die "imported client is missing usr/lib/omnissa"
+    [[ -d "$ROOT_DIR/usr/lib/pcoip" ]] || die "imported client is missing usr/lib/pcoip"
     bwrap_args+=(
         --ro-bind "$ROOT_DIR/usr/lib/omnissa" /usr/lib/omnissa
         --ro-bind "$ROOT_DIR/usr/lib/pcoip" /usr/lib/pcoip
-        --ro-bind "$ROOT_DIR/usr/lib/libclientSdkCPrimitive.so" /usr/lib/libclientSdkCPrimitive.so
-        --ro-bind "$ROOT_DIR/usr/lib/libpcoip_client.so" /usr/lib/libpcoip_client.so
     )
+
+    for f in libclientSdkCPrimitive.so libpcoip_client.so; do
+        [[ -f "$ROOT_DIR/usr/lib/$f" ]] && bwrap_args+=(
+            --ro-bind "$ROOT_DIR/usr/lib/$f" "/usr/lib/$f"
+        )
+    done
 
     # System config (selective)
     bwrap_args+=(
