@@ -13,6 +13,11 @@ stty -ixon
 . "$HOME/.config/setup/ssh.sh"
 . "$HOME/.config/setup/tools.sh"
 
+# Load completion before fzf so it can preserve lazy completion handlers.
+if [ -f /etc/bash_completion ]; then
+    . /etc/bash_completion
+fi
+
 # Load bash scripts
 if [ -d "$HOME/.config/bashrc.d" ] ; then
     for file in "$HOME/.config"/bashrc.d/* ; do
@@ -23,10 +28,6 @@ fi
 
 if hash direnv 2>/dev/null; then
     eval "$(direnv hook bash)"
-fi
-
-if [ -f /etc/bash_completion ]; then
-     . /etc/bash_completion
 fi
 
 if type brew &>/dev/null && [ -n "$BASH_VERSION" ]; then
