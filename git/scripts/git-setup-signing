@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+# Configure SSH signing in the current repository using an agent key.
+
+if ! git rev-parse --git-dir >/dev/null 2>&1; then
+    echo "Not inside a Git repository." >&2
+    exit 1
+fi
+
+keys=()
+while IFS= read -r key; do
+    [ -n "$key" ] && keys+=("$key")
+done < <(ssh-add -L 2>/dev/null || true)
+
+for i in "${!keys[@]}"; do
+    fingerprint=$(ssh-keygen -lf /dev/stdin <<< "${keys[i]}" 2>/dev/null) || continue
+    read -r _ hash _ <<< "$fingerprint"
+    read -r type _ comment <<< "${keys[i]}"
+    printf '%d. %s %s %s\n' "$((i + 1))" "$type" "$hash" "$comment"
+done
+[ "${#keys[@]}" -gt 0 ] || echo "No SSH agent keys available."
+echo "R. Remove repository signing configuration"
+printf 'Select a key or R: '
+IFS= read -r selection || exit 1
+
+case "$selection" in
+    r|R)
+        for setting in gpg.format gpg.ssh.allowedSignersFile user.signingkey commit.gpgsign tag.gpgsign; do
+            git config --local --unset-all "$setting" || {
+                status=$?
+                [ "$status" -eq 5 ] || exit "$status"
+            }
+        done
+        echo "Removed local signing configuration."
+        ;;
+    ''|*[!0-9]*) echo "Cancelled." >&2; exit 1 ;;
+    *)
+        # Avoid arithmetic overflow and octal interpretation of user input.
+        selected=-1
+        for i in "${!keys[@]}"; do
+            if [ "$selection" = "$((i + 1))" ]; then selected=$i; break; fi
+        done
+        if [ "$selected" -lt 0 ]; then echo "Cancelled." >&2; exit 1; fi
+        git config --local --replace-all gpg.format ssh &&
+        git config --local --replace-all gpg.ssh.allowedSignersFile "$HOME/.ssh/allowed_signers" &&
+        git config --local --replace-all user.signingkey "key::${keys[selected]}" &&
+        git config --local --replace-all commit.gpgsign true &&
+        git config --local --replace-all tag.gpgsign true || exit 1
+        echo "Configured local SSH commit and tag signing."
+        ;;
+esac
