@@ -1,9 +1,8 @@
 # vim: ft=gitconfig
 [alias]
-    graph = "log --graph --abbrev-commit --pretty='format:%C(auto)%h %C(auto,blue)%ad%C(auto)%d: %s' --date=short"
-    graphc = "log --graph --abbrev-commit --pretty=oneline --decorate"
+    graph = "log --graph --abbrev-commit --pretty='format:%C(auto)%h %C(dim)%G?%C(auto) %C(auto,blue)%ad%C(auto)%d: %s' --date=short"
     root = "rev-parse --show-toplevel"
-    peek = "log -p --max-count=1"
+    peek = "log -p --max-count=1 --show-signature"
     peeks = "peek --name-status"
     a = "add"
     aa = "add -A"
@@ -17,7 +16,7 @@
     coa = "commit -a"
     pff = "pull --ff-only"
     chmod = "update-index --chmod"
-    ls = "log --oneline"
+    ls = "log --abbrev-commit --pretty='format:%C(auto)%h %C(dim)%G?%C(auto) %C(auto,blue)%ad%C(auto)%d: %s' --date=short"
     new = !git log $1@{1}..$1@{0} "$@"
     github = "!f(){ git config user.name narkaTee; git config user.email narkaTee@users.noreply.github.com; };f"
     githubcc = "!f(){ git config user.name 'Jan Ullrich'; git config user.email 104379365+cc-ju@users.noreply.github.com; };f"

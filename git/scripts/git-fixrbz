@@ -1,4 +1,4 @@
 #!/usr/bin/env bash
 
-selected="$(git log --oneline --decorate --color=always | fzf --ansi --nth 2.. --accept-nth 1 --tiebreak=index --reverse)"
+selected="$(git log --format='%C(auto)%h %C(dim)%G?%C(auto) %C(auto,blue)%ad%C(auto)%d: %s' --date=short --color=always | fzf --ansi --nth 2.. --accept-nth 1 --tiebreak=index --reverse)"
 git fixrb "$selected"

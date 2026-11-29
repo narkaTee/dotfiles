@@ -11,7 +11,7 @@ __git_fzf_list_changes() {
 }
 
 __git_fzf_list_commits() {
-    git log --format="%C(auto)%h%d %s %C(green)%cr" --color=always
+    git log --format="%C(auto)%h %C(dim)%G?%C(auto) %C(auto,blue)%ad%C(auto)%d: %s" --date=short --color=always
 }
 
 case "${1:-}" in
