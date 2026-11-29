@@ -147,6 +147,7 @@ end
 task :git do
   Cfg.directory "#{HOME}/.config/git/scripts/" do
     purge
+    exclude ['*.bats']
     source "git/scripts/"
   end
   Cfg.directory "#{HOME}/.config/git/template/" do

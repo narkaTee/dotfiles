@@ -61,11 +61,12 @@ module Objects
   end
 
   class CfgDirectory < FilesystemResource
-    include Configurable.with(:purge, :ignore, :source)
+    include Configurable.with(:purge, :ignore, :source, :exclude)
     def initialize(path)
       super(path)
       @purge = false
       @ignore = []
+      @exclude = []
     end
 
     def apply()
@@ -82,7 +83,15 @@ module Objects
       end
       if shouldUpdate
         sh "install -m 755 -d '#{@path}'"
-        sh "cp -Trf #{@source} '#{@path}'"
+        if @exclude.empty?
+          sh "cp -Trf #{@source} '#{@path}'"
+        else
+          require 'shellwords'
+          exclusions = @exclude.map { |pattern| "--exclude=#{Shellwords.escape(pattern)}" }.join(' ')
+          # Use tar to stream the directory to its destination, excluding files as the archive is created.
+          command = "tar -C #{Shellwords.escape(@source)} #{exclusions} -cf - . | tar -C #{Shellwords.escape(@path)} -xf -"
+          sh "bash -o pipefail -c #{Shellwords.escape(command)}"
+        end
       end
     end
   end
