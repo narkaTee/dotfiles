@@ -25,6 +25,8 @@
     pushfl = "push --force-with-lease"
     mergeff = "merge --ff-only"
     mergec = "merge --no-ff"
+[user]
+    useConfigOnly = true
 [log]
     decorate = auto
     date = local
